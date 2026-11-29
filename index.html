@@ -252,14 +252,19 @@ body.design .page:not(.exporting) .w.over{outline:calc(1.5px * var(--inv)) dashe
 .editbox{position:absolute;z-index:9100;margin:0;border:calc(1.5px * var(--inv)) solid var(--sel);border-radius:0;background:#fffdf3;color:#1a1a1a;padding:0;resize:none;outline:none;overflow:hidden;user-select:text;-webkit-user-select:text}
 
 @media print{
-  @page{size:A4 landscape;margin:0}
+  /* 프린터는 종이 끝 3~5mm를 못 찍으므로 여백 6mm를 두고, 297×210mm 주보를 남은 285×198mm 안에 맞게 줄여(×0.9428) 가운데 둠 */
+  @page{size:A4 landscape;margin:6mm}
   html,body{background:#fff;height:auto}
-  .side,.toolbar,.plabel,.sel,.marq,.guide,.editbox,.pv-fab{display:none!important}
+  .side,.toolbar,.plabel,.sel,.marq,.guide,.editbox,.pv-fab,#lockBox,#thumbView,#saveBox{display:none!important}
   .stage{position:static!important;visibility:visible!important;transform:none!important}
   .app{display:block;height:auto}
-  .pages{display:block;padding:0;overflow:visible}
-  .scaler{height:auto!important;width:297mm!important}
-  .scaler>.page{position:static;transform:none!important;box-shadow:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* 인쇄 폭(285mm≈1077px)이 좁은 화면 규칙(max-width:960px)에 걸려 여백·배경이 붙는 걸 막음 */
+  .app,.stage,.pages,.pages>section{background:#fff!important;height:auto!important;min-height:0!important}
+  .pages{display:block;padding:0!important;overflow:visible}
+  .pages>section{margin:0;padding:0}
+  .pages>section+section{break-before:page}
+  .scaler{width:280mm!important;height:198mm!important;margin:0 auto;overflow:hidden}
+  .scaler>.page{position:absolute;top:0;left:0;transform:scale(.942857)!important;transform-origin:0 0;border-radius:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .w{outline:none!important}
 }
 body:not(.design) .design-only{display:none!important}

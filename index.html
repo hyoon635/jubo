@@ -221,8 +221,8 @@ body.design .page:not(.exporting) .w.over{outline:calc(1.5px * var(--inv)) dashe
 .gbox{border-style:solid;border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,var(--g) border-box}
 .ord{height:100%;display:flex;flex-direction:column}
 .ord .rows{flex:1;display:flex;flex-direction:column}
-.ord .r{flex:1;display:grid;align-items:center;font-weight:600;color:var(--ink)}
-.ord .r>span:first-child{font-weight:700;color:var(--navy)}
+.ord .r{flex:1;display:grid;align-items:center;font-weight:600;color:var(--oc2,var(--ink))}
+.ord .r>span:first-child{font-weight:700;color:var(--oc1,var(--navy))}
 .ord .r .m{text-align:center}.ord .r .e{text-align:right}
 .ckw{height:100%;display:flex;flex-direction:column}
 .ckw .bar{height:4px;background:var(--g);flex:none}
@@ -1034,7 +1034,8 @@ function textInner(p,from=0,to){
   return `<div class="${cls}${hex?' cc':''}" style="font-family:${FONTS[p.font]||FONTS.body};font-size:${p.size}px;line-height:${p.lh};text-align:${p.align};color:${hex||COLORS[p.color]||COLORS.dark}">${body}</div>`;
 }
 /* 직접 고른 글자색(p.color='custom', p.hex). 시트에서 받은 값이 style에 그대로 들어가므로 #rrggbb 꼴만 씀 */
-const textHex=p=>p.color==='custom'&&/^#[0-9a-f]{6}$/i.test(p.hex||'')?p.hex:'';
+const isHex=v=>/^#[0-9a-f]{6}$/i.test(v||'');
+const textHex=p=>p.color==='custom'&&isHex(p.hex)?p.hex:'';
 const VCOLS=['#ff7cc4','#ff8fbf','#ff9db6','#ffa9ac','#ffb59c','#ffc28c','#ffcf74','#ffd85e'];
 function inner(w){
   const p=w.p;
@@ -1057,7 +1058,9 @@ function inner(w){
     }
     case 'order': {
       const rows=state.order.map(r=>`<div class="r" style="grid-template-columns:${p.leftW}px 1fr ${p.rightW}px"><span>${esc(r[0])}</span><span class="m">${esc(r[1])}</span><span class="e">${esc(r[2])}</span></div>`).join('');
-      return `<div class="ord ${p.border?'gbox':''}" style="font-size:${p.size}px;${p.border?'border-width:2px;border-radius:8px;padding:9px 14px 9px 12px':''}"><div class="rows">${rows}</div></div>`;
+      /* 직접 고른 글자색: 순서 이름(c1)·내용과 담당(c2). 없으면 CSS의 남색·검정 */
+      const oc=['c1','c2'].map(k=>isHex(p[k])?`--o${k}:${p[k]};`:'').join('');
+      return `<div class="ord ${p.border?'gbox':''}" style="${oc}font-size:${p.size}px;${p.border?'border-width:2px;border-radius:8px;padding:9px 14px 9px 12px':''}"><div class="rows">${rows}</div></div>`;
     }
     case 'checklist': {
       const days=['SUN','MON','TUE','WED','THU','FRI','SAT','TOTAL'];
@@ -1748,6 +1751,10 @@ document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',a
 }));
 $('tabWeek').onclick=()=>showTab('week'); $('tabProps').onclick=()=>showTab('props');
 
+/* 색 고르개에 미리 보여 줄 주보 색 견본 */
+const swatchList=()=>`<datalist id="ppSwatch">${Object.values(CUR_HEX).concat(['#183d78','#e6428c','#5199f5','#d47fc8','#15803d','#c2410c','#000000']).filter((c,i,a)=>a.indexOf(c)===i).map(c=>`<option value="${c}"></option>`).join('')}</datalist>`;
+/* 예배 순서표 글자색 한 줄: 색 고르개 + 바꿨을 때만 보이는 '기본색으로' */
+const ordColor=(k,label,p,def)=>`<label class="pcolor"><span class="trow">${label}${isHex(p[k])?`<button type="button" class="treset" data-ores="${k}">기본색으로</button>`:''}</span><span><input type="color" data-ohex="${k}" value="${isHex(p[k])?p[k]:def}" list="ppSwatch"></span></label>`;
 function showProps(){
   const w=getW(), box=$('panelProps');
   if(!w){
@@ -1786,7 +1793,7 @@ function showProps(){
         <label>배경 <select data-k="bg">${opt([['none','없음'],['gradient','그라데이션 (배지)'],['pink','연한 분홍']],p.bg)}</select></label>
       </div>
       <label class="pcolor">색 직접 고르기 <span><input type="color" id="pp-hex" data-hex value="${textHex(p)||textHex({color:'custom',hex:CUR_HEX[p.color]})||'#26304a'}" list="ppSwatch"><span class="hint" style="margin:0">눌러서 아무 색이나 고르면 글자색이 그 색으로 바뀌어요.</span></span></label>
-      <datalist id="ppSwatch">${Object.values(CUR_HEX).concat(['#183d78','#e6428c','#5199f5','#d47fc8','#15803d','#c2410c','#000000']).filter((c,i,a)=>a.indexOf(c)===i).map(c=>`<option value="${c}"></option>`).join('')}</datalist>
+      ${swatchList()}
     </fieldset>`;
   }else if(w.type==='line'){
     h+=`<fieldset><legend>선</legend>${num('thick','두께',p.thick,.5,.5)}<label>방향 ${segBtns('dir',[['h','가로'],['v','세로']],p.dir)}</label></fieldset>`;
@@ -1797,7 +1804,8 @@ function showProps(){
   }else if(w.type==='logo'){
     h+=`<fieldset><legend>표지 로고</legend><label>첫째 줄 <input data-k="line1" value="${esc(p.line1)}"></label><label>둘째 줄 <input data-k="line2" value="${esc(p.line2)}"></label><div class="row2">${num('size1','첫째 줄 크기',p.size1,1,8)}${num('size2','둘째 줄 크기',p.size2,1,8)}</div><label style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-k="img"${p.img?' checked':''}> 시안 이미지 타이틀 쓰기 (끄면 아래 글자로 그림)</label><label style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-k="rings"${p.rings?' checked':''}> 곡선·별 장식 보이기</label><button type="button" class="btn" data-act="convert">표지를 이미지로 바꾸기…</button></fieldset>`;
   }else if(w.type==='order'){
-    h+=`<fieldset><legend>예배 순서표</legend><p class="hint" style="margin:0">내용은 <b>이번 주 내용 › 예배 순서</b>에서 입력해요. 줄 간격은 상자 높이에 맞춰 고르게 나뉩니다.</p><div class="row3">${num('size','글자 크기',p.size,.5,4)}${num('leftW','왼쪽 칸',p.leftW,1,10)}${num('rightW','오른쪽 칸',p.rightW,1,10)}</div><label style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-k="border"${p.border?' checked':''}> 그라데이션 테두리</label></fieldset>`;
+    h+=`<fieldset><legend>예배 순서표</legend><p class="hint" style="margin:0">내용은 <b>이번 주 내용 › 예배 순서</b>에서 입력해요. 줄 간격은 상자 높이에 맞춰 고르게 나뉩니다.</p><div class="row3">${num('size','글자 크기',p.size,.5,4)}${num('leftW','왼쪽 칸',p.leftW,1,10)}${num('rightW','오른쪽 칸',p.rightW,1,10)}</div><label style="display:flex;gap:6px;align-items:center;color:var(--fg)"><input type="checkbox" data-k="border"${p.border?' checked':''}> 그라데이션 테두리</label>
+      ${ordColor('c1','순서 이름 색 (왼쪽 칸)',p,'#183d78')}${ordColor('c2','내용·담당 색',p,'#26304a')}${swatchList()}</fieldset>`;
   }else if(w.type==='checklist'){
     h+=`<fieldset><legend>체크리스트 표</legend><label>항목 (한 줄에 하나, 빈 줄은 빈칸) <textarea data-k="labels" rows="4">${esc(p.labels)}</textarea></label><div class="row2">${num('rows','줄 수',p.rows,1,1)}${num('size','글자 크기',p.size,.5,4)}</div></fieldset>`;
   }
@@ -1830,6 +1838,8 @@ $('panelProps').addEventListener('input',e=>{
     w.p.color='custom'; w.p.hex=t.value; rerenderWidget();
     const s=$('panelProps').querySelector('select[data-k=color]'); if(s) s.value='custom';
   }
+  /* 예배 순서표 글자색. '기본색으로'는 고르개를 닫은 뒤(change) 패널을 다시 그려서 보여 줌 */
+  else if(t.dataset.ohex){ w.p[t.dataset.ohex]=t.value; rerenderWidget(); }
   else if(t.dataset.k){
     const k=t.dataset.k; let v=t.type==='checkbox'?t.checked:t.type==='number'?parseFloat(t.value):t.value;
     if(t.type==='number'&&isNaN(v)) return;
@@ -1840,10 +1850,12 @@ $('panelProps').addEventListener('input',e=>{
   }else return;
   save(); queueSnapshot(); showOverflowNote();
 });
+$('panelProps').addEventListener('change',e=>{ if(e.target.dataset.ohex) showProps(); });
 $('panelProps').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; const w=getW(); if(!w) return;
   if(b.dataset.token){ const ta=$('pp-text'); const s=ta.selectionStart??ta.value.length, en=ta.selectionEnd??s; const ins=`{${b.dataset.token}}`; ta.value=ta.value.slice(0,s)+ins+ta.value.slice(en); ta.focus(); ta.setSelectionRange(s+ins.length,s+ins.length); w.p.text=ta.value; rerenderWidget(); save(); snapshot(); return; }
   if(b.dataset.k&&b.dataset.v){ w.p[b.dataset.k]=b.dataset.v; rerenderWidget(); showProps(); save(); snapshot(); return; }
+  if(b.dataset.ores){ delete w.p[b.dataset.ores]; rerenderWidget(); showProps(); save(); snapshot(); return; }
   const a=b.dataset.act;
   if(a==='al') alignHalf('l'); else if(a==='ac') alignHalf('c'); else if(a==='ar') alignHalf('r');
   else if(a==='vt') alignV('t'); else if(a==='vc') alignV('c'); else if(a==='vb') alignV('b');

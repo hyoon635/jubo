@@ -284,7 +284,8 @@ body:not(.design) .page:not(.exporting) .w:hover{outline:none}
 .trow{display:flex;align-items:center;gap:8px}
 .treset{margin-left:auto;border:0;background:none;padding:0;font:inherit;font-size:11.5px;color:var(--accent);cursor:pointer;text-decoration:underline}
 label:has(.treset:not([hidden])) :is(input,textarea){border-color:var(--accent)}
-.tfmt{display:grid;gap:8px;margin-top:-4px}
+.tline{display:grid;gap:6px}
+.tfmt{display:grid;gap:6px}
 .tfmt .tsize{display:flex;align-items:center;gap:8px;font-weight:600}
 .tfmt .tsize input{flex:1;min-width:0;padding:0;accent-color:var(--accent)}
 .tfmt output{width:40px;text-align:right;font-variant-numeric:tabular-nums;color:var(--fg)}
@@ -314,10 +315,12 @@ label:has(.treset:not([hidden])) :is(input,textarea){border-color:var(--accent)}
 .tw .c2{top:342px;font-size:50px;color:#183d78;letter-spacing:-.01em}
 .tw .tt{--maxh:340px;--padm:360px;top:519px;transform:translateY(calc(-50% + .1em));font-size:156px;letter-spacing:-.045em;padding:0 420px}
 .tw .ps{top:650px;font-size:50px;color:#5a6478}
-.tw .pr{position:absolute;left:50%;top:776px;height:72px;transform:translateX(-50%);background:linear-gradient(90deg,#f48fb1 0%,#d29be0 50%,#5fa9f2 100%);color:#fff;font-size:42px;line-height:72px;padding:0 70px;border-radius:36px;white-space:nowrap}
+/* 설교자 알약은 글자 크기를 바꾸면 같이 커지고 작아지게 em으로 둠(42px 기준 높이 72px, 좌우 70px) */
+.tw .pr{position:absolute;left:50%;top:776px;height:1.715em;transform:translateX(-50%);background:linear-gradient(90deg,#f48fb1 0%,#d29be0 50%,#5fa9f2 100%);color:#fff;font-size:42px;line-height:1.715em;padding:0 1.667em;border-radius:.858em;white-space:nowrap}
 /* 제목이 여러 줄이면(.multi) 글자 크기(156px)는 그대로 두고, 십자가·윗줄은 올리고 본문·설교자·아래 장식선은 내려서 두 줄 자리(--maxh)를 만듦 */
 .tw.multi .cr{transform:translateY(-40px)}.tw.multi .c1{top:250px}.tw.multi .c2{top:300px}.tw.multi .tt{top:549px;padding:0 360px}.tw.multi .ps{top:750px}.tw.multi .pr{top:850px}.tw.multi .bl{transform:translateY(72px)}
 @media print{.thumbs{display:none!important}}
+body.thumb-tab .thumbs{order:-1}
 .tscaler .tpage,body:not(.design) .scaler>.page,.savegrid img{cursor:zoom-in}
 /* 크게 보기(주보·썸네일·저장 창 사진): 버튼·휠·두 손가락으로 확대/축소, 끌어서 이동 */
 #thumbView{position:fixed;inset:0;z-index:100;background:rgba(20,12,20,.85);display:flex;flex-direction:column}
@@ -401,6 +404,7 @@ body.viewer .syncbadge{display:none!important}
       <div class="side-top"><h1><span>중등부 주보</span> 만들기</h1><button type="button" class="syncbadge"></button></div>
       <div class="tabs" role="tablist">
         <button class="tab" role="tab" id="tabWeek" aria-selected="true">이번 주 내용</button>
+        <button class="tab" role="tab" id="tabThumb" aria-selected="false">썸네일</button>
         <button class="tab" role="tab" id="tabShare" aria-selected="false">카톡·유튜브</button>
         <button class="tab" role="tab" id="tabSync" aria-selected="false">기록</button>
         <button class="tab design-only" role="tab" id="tabFonts" aria-selected="false">글꼴</button>
@@ -507,27 +511,6 @@ body.viewer .syncbadge{display:none!important}
           <p class="hint">시작일과 이름을 적어 두면 주보 날짜에 맞는 헌금위원이 자동으로 들어갑니다.</p>
         </fieldset>
 
-        <details id="thumbBox" class="fold">
-          <summary>썸네일 설정 <span class="sub">예배 영상 · 찬양대 썸네일</span></summary>
-          <div>
-            <p class="hint" style="margin:0">썸네일 글은 날짜와 예배 순서(말씀 제목·본문·설교자·찬양)에서 자동으로 채워요. 여기서 고치면 썸네일에만 반영되고, 고친 칸에 생기는 <b>자동값으로</b>를 누르거나 칸을 비우면 원래대로 돌아가요. 제목·곡명은 <b>한 줄로</b>를 고르면 나누지 않고, <b>Enter로 줄을 바꾸면 그 자리에서 나눠요</b>. 글자 크기도 여기서 맞춰요. 설교자·찬양대가 바뀐 주에는 아래 칸에서 이름만 고치면 돼요. 위쪽 <b>썸네일 저장</b>으로 내려받아요.</p>
-            <div class="tgroup">예배 영상 썸네일</div>
-            <label>윗줄 <input id="thumbChurch"></label>
-            <label><span class="trow">날짜 줄<button type="button" class="treset" data-thumb-reset="wdate" hidden>자동값으로</button></span><input data-thumb-edit="wdate"></label>
-            <label><span class="trow">제목<button type="button" class="treset" data-thumb-reset="title" hidden>자동값으로</button></span><textarea id="thumbTitleEdit" rows="2" data-thumb-edit="title"></textarea></label>
-            <div class="tfmt" data-thumb-fmt="title"><select data-fmt="wrap" aria-label="제목 줄 나누기"><option value="auto">길면 자동으로 나누기</option><option value="one">한 줄로(넘치면 글자 줄임)</option></select><label class="tsize">글자 크기 <input type="range" min="60" max="130" step="5" data-fmt="size"><output>100%</output></label></div>
-            <label><span class="trow">본문<button type="button" class="treset" data-thumb-reset="passage" hidden>자동값으로</button></span><input data-thumb-edit="passage"></label>
-            <label><span class="trow">설교자<button type="button" class="treset" data-thumb-reset="preacher" hidden>자동값으로</button></span><input data-thumb-edit="preacher"></label>
-            <div class="tgroup">찬양대 썸네일</div>
-            <label><span class="trow">날짜<button type="button" class="treset" data-thumb-reset="cdate" hidden>자동값으로</button></span><input data-thumb-edit="cdate"></label>
-            <label><span class="trow">곡명<button type="button" class="treset" data-thumb-reset="song" hidden>자동값으로</button></span><textarea id="thumbSongEdit" rows="2" data-thumb-edit="song"></textarea></label>
-            <div class="tfmt" data-thumb-fmt="song"><select data-fmt="wrap" aria-label="곡명 줄 나누기"><option value="auto">길면 자동으로 나누기</option><option value="one">한 줄로(넘치면 글자 줄임)</option></select><label class="tsize">글자 크기 <input type="range" min="60" max="130" step="5" data-fmt="size"><output>100%</output></label></div>
-            <label><span class="trow">찬양대 이름<button type="button" class="treset" data-thumb-reset="choir" hidden>자동값으로</button></span><input data-thumb-edit="choir"></label>
-            <label>아랫줄 <input id="thumbChoirChurch"></label>
-            <div><button type="button" class="btn small" id="thumbResetAll" hidden>고친 썸네일 글 모두 자동값으로</button></div>
-          </div>
-        </details>
-
         <details id="fixedBox" class="fold">
           <summary>가끔 바뀌는 문구 수정 <span class="sub">모임 안내 · 신청 안내 · 섬기는 이 등</span></summary>
           <div>
@@ -579,6 +562,35 @@ body.viewer .syncbadge{display:none!important}
             <div id="ghNote" class="note" hidden></div>
           </div>
         </details>
+      </div>
+      <!-- 썸네일 탭: 줄마다 글 고치기 · 글자 크기, 제목·곡명은 줄 나누기까지 -->
+      <div id="panelThumb" hidden>
+        <p class="hint" style="margin:0 0 12px">썸네일 글은 날짜와 예배 순서(말씀 제목·본문·설교자·찬양)에서 자동으로 채워요. 여기서 고치면 썸네일에만 반영되고, 바꾼 칸에 생기는 <b>자동값으로</b>를 누르면 원래대로 돌아가요(칸을 비워도 돼요). 설교자·찬양대가 바뀐 주에는 그 칸에서 이름만 고치면 돼요. 제목·곡명은 <b>한 줄로</b>를 고르면 나누지 않고, <b>Enter로 줄을 바꾸면 그 자리에서 나눠요</b>. 위쪽 <b>썸네일 저장</b>으로 내려받아요.</p>
+        <fieldset>
+          <legend>예배 영상 썸네일</legend>
+          <div class="tline"><label><span class="trow">윗줄<button type="button" class="treset" data-thumb-reset="c1" hidden>자동값으로</button></span><input id="thumbChurch"></label>
+            <div class="tfmt" data-thumb-fmt="c1"></div></div>
+          <div class="tline"><label><span class="trow">날짜 줄<button type="button" class="treset" data-thumb-reset="wdate" hidden>자동값으로</button></span><input data-thumb-edit="wdate"></label>
+            <div class="tfmt" data-thumb-fmt="wdate"></div></div>
+          <div class="tline"><label><span class="trow">제목<button type="button" class="treset" data-thumb-reset="title" hidden>자동값으로</button></span><textarea id="thumbTitleEdit" rows="2" data-thumb-edit="title"></textarea></label>
+            <div class="tfmt" data-thumb-fmt="title" data-wrap></div></div>
+          <div class="tline"><label><span class="trow">본문<button type="button" class="treset" data-thumb-reset="passage" hidden>자동값으로</button></span><input data-thumb-edit="passage"></label>
+            <div class="tfmt" data-thumb-fmt="passage"></div></div>
+          <div class="tline"><label><span class="trow">설교자<button type="button" class="treset" data-thumb-reset="preacher" hidden>자동값으로</button></span><input data-thumb-edit="preacher"></label>
+            <div class="tfmt" data-thumb-fmt="preacher"></div></div>
+        </fieldset>
+        <fieldset>
+          <legend>찬양대 썸네일</legend>
+          <div class="tline"><label><span class="trow">날짜<button type="button" class="treset" data-thumb-reset="cdate" hidden>자동값으로</button></span><input data-thumb-edit="cdate"></label>
+            <div class="tfmt" data-thumb-fmt="cdate"></div></div>
+          <div class="tline"><label><span class="trow">곡명<button type="button" class="treset" data-thumb-reset="song" hidden>자동값으로</button></span><textarea id="thumbSongEdit" rows="2" data-thumb-edit="song"></textarea></label>
+            <div class="tfmt" data-thumb-fmt="song" data-wrap></div></div>
+          <div class="tline"><label><span class="trow">찬양대 이름<button type="button" class="treset" data-thumb-reset="choir" hidden>자동값으로</button></span><input data-thumb-edit="choir"></label>
+            <div class="tfmt" data-thumb-fmt="choir"></div></div>
+          <div class="tline"><label><span class="trow">아랫줄<button type="button" class="treset" data-thumb-reset="cc" hidden>자동값으로</button></span><input id="thumbChoirChurch"></label>
+            <div class="tfmt" data-thumb-fmt="cc"></div></div>
+        </fieldset>
+        <div><button type="button" class="btn small" id="thumbResetAll" hidden>바꾼 썸네일 글·크기 모두 자동값으로</button></div>
       </div>
       <div id="panelShare" hidden>
         <fieldset>
@@ -1103,11 +1115,13 @@ function thumbData(){
 function thumbAuto(){
   const d=thumbData();
   return {wdate:`${koDate(d.date)} 중등부 예배`, title:d.title, passage:d.passage?`(${d.passage})`:'', preacher:d.preacher,
-    cdate:String(d.date).replace(/-/g,'.'), song:d.song, choir:d.choir};
+    cdate:String(d.date).replace(/-/g,'.'), song:d.song, choir:d.choir, c1:state.thumbChurch, cc:state.thumbChoirChurch};
 }
 /* 썸네일 글 직접 고치기: 고친 글은 그때의 자동 문장(src)과 같이 저장해서, 예배 순서·날짜가 바뀌면(다음 주) 저절로 원래대로 돌아감.
-   비우거나 자동 문장과 같게 쓰면 고친 기록을 지움. 제목·곡명은 줄 나누기(wrap:'one'이면 한 줄)와 글자 크기(size, %)도 같이 둠 */
-const thumbEntry=k=>{ const e=(state.thumbEdits||{})[k]; return e&&e.src===thumbAuto()[k]?e:null; };
+   비우거나 자동 문장과 같게 쓰면 고친 기록을 지움. 줄마다 글자 크기(size, %), 제목·곡명은 줄 나누기(wrap:'one'이면 한 줄)도 같이 둠.
+   윗줄·아랫줄(c1·cc)은 글이 state에 따로 있어서 여기엔 글자 크기만 두고, 주가 바뀌어도 그대로 둠 */
+const THUMB_KEEP={c1:1,cc:1};
+const thumbEntry=k=>{ const e=(state.thumbEdits||{})[k]; return e&&(THUMB_KEEP[k]||e.src===thumbAuto()[k])?e:null; };
 function thumbText(k){ const e=thumbEntry(k); return e&&e.text&&e.text.trim()?e.text.trim():thumbAuto()[k]; }
 function thumbFmt(k){ const e=thumbEntry(k)||{}; return {wrap:e.wrap==='one'?'one':'auto', size:+e.size||100}; }
 const thumbEdited=k=>{ const e=thumbEntry(k); return !!(e&&((e.text&&e.text.trim())||e.wrap==='one'||(e.size&&+e.size!==100))); };
@@ -1126,14 +1140,17 @@ function syncThumbEdits(){
   document.querySelectorAll('[data-thumb-edit]').forEach(ta=>{ if(document.activeElement!==ta) ta.value=thumbText(ta.dataset.thumbEdit); });
   document.querySelectorAll('[data-thumb-fmt]').forEach(box=>{
     const f=thumbFmt(box.dataset.thumbFmt), w=box.querySelector('[data-fmt=wrap]'), s=box.querySelector('[data-fmt=size]');
-    if(document.activeElement!==w) w.value=f.wrap;
     if(document.activeElement!==s) s.value=f.size;
     box.querySelector('output').textContent=f.size+'%';
-    /* Enter로 직접 나눈 제목은 그 줄대로라서 줄 나누기 고르기는 쓰지 않음 */
-    w.disabled=thumbText(box.dataset.thumbFmt).includes('\n');
+    if(w){
+      if(document.activeElement!==w) w.value=f.wrap;
+      /* Enter로 직접 나눈 제목은 그 줄대로라서 줄 나누기 고르기는 쓰지 않음 */
+      w.disabled=thumbText(box.dataset.thumbFmt).includes('\n');
+    }
   });
   let any=false;
-  document.querySelectorAll('[data-thumb-reset]').forEach(b=>{ const k=b.dataset.thumbReset, on=thumbEdited(k); any=any||on; b.hidden=!on; b.title=on?`자동값: ${thumbAuto()[k]||'(비어 있음)'}`:''; });
+  document.querySelectorAll('[data-thumb-reset]').forEach(b=>{ const k=b.dataset.thumbReset, on=thumbEdited(k); any=any||on; b.hidden=!on;
+    b.title=!on?'':THUMB_KEEP[k]?'글자 크기를 100%로':`자동값: ${thumbAuto()[k]||'(비어 있음)'}`; });
   const all=$('thumbResetAll'); if(all) all.hidden=!any;
 }
 function resetThumbEdits(keys){
@@ -1144,9 +1161,12 @@ function resetThumbEdits(keys){
 document.querySelectorAll('[data-thumb-edit]').forEach(ta=>ta.addEventListener('input',()=>{
   setThumbEntry(ta.dataset.thumbEdit,{text:ta.value.replace(/[ \t]+$/gm,'')});
 }));
+/* 줄마다 글자 크기 슬라이더, 제목·곡명(data-wrap)은 줄 나누기 고르기도 넣음. 제목은 커지면 위아래 글과 겹쳐서 130%까지 */
 document.querySelectorAll('[data-thumb-fmt]').forEach(box=>{
-  const k=box.dataset.thumbFmt;
-  box.querySelector('[data-fmt=wrap]').addEventListener('change',e=>setThumbEntry(k,{wrap:e.target.value}));
+  const k=box.dataset.thumbFmt, wrap='wrap' in box.dataset, nm=box.closest('.tline').querySelector('.trow').firstChild.textContent.trim();
+  box.innerHTML=(wrap?`<select data-fmt="wrap" aria-label="${nm} 줄 나누기"><option value="auto">길면 자동으로 나누기</option><option value="one">한 줄로(넘치면 글자 줄임)</option></select>`:'')
+    +`<label class="tsize">글자 크기 <input type="range" min="60" max="${wrap?130:150}" step="5" data-fmt="size" aria-label="${nm} 글자 크기"><output>100%</output></label>`;
+  if(wrap) box.querySelector('[data-fmt=wrap]').addEventListener('change',e=>setThumbEntry(k,{wrap:e.target.value}));
   box.querySelector('[data-fmt=size]').addEventListener('input',e=>{ box.querySelector('output').textContent=e.target.value+'%'; setThumbEntry(k,{size:+e.target.value}); });
   box.querySelector('[data-fmt=size]').addEventListener('change',syncThumbEdits);
 });
@@ -1179,18 +1199,18 @@ function thumbsHTML(){
   <div style="display:flex;gap:16px;flex-wrap:wrap">
     <div class="tscaler" style="position:relative"><div class="tpage tw" id="thumbWorship" data-w="1920" data-h="1080">
       ${worship}<div class="rib">MIDDLE<br>SCHOOL</div>
-      <div class="fitline c1">${esc(state.thumbChurch)}</div>
-      <div class="fitline c2" data-shrink>${esc(thumbText('wdate'))}</div>
+      <div class="fitline c1" data-shrink="c1">${esc(state.thumbChurch)}</div>
+      <div class="fitline c2" data-shrink="wdate">${esc(thumbText('wdate'))}</div>
       <div class="fitline tt gtx" data-fit="title">${esc(thumbText('title'))}</div>
-      <div class="fitline ps" data-shrink>${esc(thumbText('passage'))}</div>
-      ${thumbText('preacher')?`<div class="pr" data-shrink>${esc(thumbText('preacher'))}</div>`:''}
+      <div class="fitline ps" data-shrink="passage">${esc(thumbText('passage'))}</div>
+      ${thumbText('preacher')?`<div class="pr" data-shrink="preacher">${esc(thumbText('preacher'))}</div>`:''}
     </div></div>
     <div class="tscaler" style="position:relative"><div class="tpage tc" id="thumbChoir" data-w="1920" data-h="1080">
       <div class="shadow"></div><div class="card"></div>${clip}
-      <div class="fitline dt" data-shrink>${esc(thumbText('cdate'))}</div>
+      <div class="fitline dt" data-shrink="cdate">${esc(thumbText('cdate'))}</div>
       <div class="fitline tt gtx" data-fit="song">${esc(thumbText('song'))}</div>
-      <div class="fitline ch" data-shrink>${esc(thumbText('choir'))}</div>
-      <div class="fitline cc">${esc(state.thumbChoirChurch)}</div>
+      <div class="fitline ch" data-shrink="choir">${esc(thumbText('choir'))}</div>
+      <div class="fitline cc" data-shrink="cc">${esc(state.thumbChoirChurch)}</div>
     </div></div>
   </div></section>`;
 }
@@ -1244,10 +1264,11 @@ function fitThumbText(){
     });
     show(best.lines,best.fs);
   });
-  /* 제목 말고 한 줄짜리 글(날짜·본문·설교자·찬양대 이름)은 고친 글이 길면 좌우 120px 안에 들어가게 글자만 줄임 */
+  /* 제목 말고 한 줄짜리 글(날짜·본문·설교자·찬양대 이름 등)은 왼쪽 패널의 글자 크기(%)를 곱하고, 그래도 길면 좌우 120px 안에 들어가게 줄임 */
   document.querySelectorAll('.tpage [data-shrink]').forEach(el=>{
     const pg=el.closest('.tpage'); if(!pg.offsetWidth) return;
     el.style.fontSize='';
+    el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*thumbFmt(el.dataset.shrink).size/100+'px';
     const k=pg.getBoundingClientRect().width/pg.offsetWidth, r=document.createRange(); r.selectNodeContents(el);
     const cs=getComputedStyle(el), w=r.getBoundingClientRect().width/k;
     const avail=pg.offsetWidth-240-(el.classList.contains('fitline')?0:parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight));
@@ -1273,7 +1294,9 @@ function fit(){
   if(fitMode) s=Math.min(s,($('pages').clientHeight-parseFloat(pcs.paddingTop)-40)/PAGE_H);
   scale=fitMode?Math.max(.2,s):s;
   document.querySelectorAll('.tscaler').forEach(s=>{
-    const p=s.firstElementChild, W=+p.dataset.w, H=+p.dataset.h, k=Math.max(140,Math.min(avail/2-8,520))/W;
+    /* 썸네일 탭에선 한 줄에 하나씩 크게(폭 960px까지) */
+    const big=document.body.classList.contains('thumb-tab');
+    const p=s.firstElementChild, W=+p.dataset.w, H=+p.dataset.h, k=Math.max(140,big?Math.min(avail,960):Math.min(avail/2-8,520))/W;
     s.style.width=W*k+'px'; s.style.height=H*k+'px'; p.style.transform=`scale(${k})`;
   });
   document.querySelectorAll('.scaler').forEach(s=>{
@@ -1666,13 +1689,18 @@ const segBtns=(key,arr,v)=>`<div class="seg">${arr.map(([k,l])=>`<button type="b
 const num=(key,label,v,step=1,min=0)=>`<label>${label} <input type="number" id="pp-${key}" data-k="${key}" value="${v}" step="${step}" min="${min}"></label>`;
 function showTab(t){
   if(!booting) try{ sessionStorage.setItem(KEY+'-tab',t); }catch(e){}
-  [['week','tabWeek','panelWeek'],['props','tabProps','panelProps'],['fonts','tabFonts','panelFonts'],['share','tabShare','panelShare'],['sync','tabSync','panelSync']].forEach(([k,tb,pn])=>{ $(tb).setAttribute('aria-selected',t===k); $(pn).hidden=t!==k; });
+  [['week','tabWeek','panelWeek'],['props','tabProps','panelProps'],['fonts','tabFonts','panelFonts'],['thumb','tabThumb','panelThumb'],['share','tabShare','panelShare'],['sync','tabSync','panelSync']].forEach(([k,tb,pn])=>{ $(tb).setAttribute('aria-selected',t===k); $(pn).hidden=t!==k; });
+  /* 썸네일 탭에선 오른쪽 화면 맨 위에 썸네일을 크게 보여 줌 */
+  const th=t==='thumb';
+  if(document.body.classList.contains('thumb-tab')!==th){ document.body.classList.toggle('thumb-tab',th); fit(); fitThumbText(); $('pages').scrollTop=0; }
+  if(th) syncThumbEdits();
   if(t==='fonts') renderFontPanel();
   if(t==='share') renderShare();
   if(t==='sync') renderSyncPanel();
 }
 $('tabFonts').onclick=()=>showTab('fonts');
 $('tabShare').onclick=()=>showTab('share');
+$('tabThumb').onclick=()=>showTab('thumb');
 
 /* ───────── 카톡 · 유튜브 글 ───────── */
 const SHARE_FIELDS=['shareWorshipUrl','shareChoirUrl','shareOrigDate','shareOrigTitle','shareOrigUrl','shareChurch','shareOrigPreacher','shareSource','shareNotice','shareCopyright'];
@@ -2892,7 +2920,7 @@ addEventListener('pageshow',e=>{ if(e.persisted) refreshOnReturn(); });
 addEventListener('online',()=>{ lastFresh=0; refreshOnReturn(); });
 
 /* ───────── 시작 ───────── */
-fillWeekPanel(); renderAll(); showProps(); snapshot(); updUndo(); setDesign(false); try{ const t=sessionStorage.getItem(KEY+'-tab'); if(t==='share'||t==='sync') showTab(t); }catch(e){} syncSheetNote(); loadSheet(); applyFonts(); loadCustomFonts(); booting=false; dirtySync=(state.updatedAt||0)>(state.syncBase||0)+1000; updSyncBadge(); syncCheck();
+fillWeekPanel(); renderAll(); showProps(); snapshot(); updUndo(); setDesign(false); try{ const t=sessionStorage.getItem(KEY+'-tab'); if(t==='share'||t==='sync'||t==='thumb') showTab(t); }catch(e){} syncSheetNote(); loadSheet(); applyFonts(); loadCustomFonts(); booting=false; dirtySync=(state.updatedAt||0)>(state.syncBase||0)+1000; updSyncBadge(); syncCheck();
 document.fonts&&document.fonts.ready.then(()=>{ fit(); checkOverflow(); });
 /* 모바일 미리보기 창: 열면 뒤로 가기·Esc로 닫힘 */
 const isPreviewOpen=()=>document.body.classList.contains('preview-open');

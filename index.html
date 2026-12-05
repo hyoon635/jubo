@@ -207,6 +207,8 @@ body.design .page:not(.exporting) .w.over{outline:calc(1.5px * var(--inv)) dashe
 .nl{list-style:none;margin:0;padding:0}
 .nl>li{margin:0 0 .3em}
 .nl>li>b{font-weight:var(--w-strong,400);color:var(--navy);font-size:1.06em;display:block;margin-bottom:.15em}
+/* 글자색을 직접 고르면 번호 목록 제목(남색)도 같은 색으로 */
+.tx.cc .nl>li>b{color:inherit}
 .nl ul{list-style:none;margin:0;padding:0 0 0 1.5em}
 .nl ul li{position:relative;padding-left:.9em;white-space:pre-line;font-size:.93em;line-height:1.5}
 .nl ul li::before{content:"";position:absolute;left:0;top:.52em;width:.42em;height:.42em;border-radius:50%;background:var(--pink)}
@@ -285,6 +287,8 @@ body:not(.design) .page:not(.exporting) .w:hover{outline:none}
 .treset{margin-left:auto;border:0;background:none;padding:0;font:inherit;font-size:11.5px;color:var(--accent);cursor:pointer;text-decoration:underline}
 label:has(.treset:not([hidden])) :is(input,textarea){border-color:var(--accent)}
 .tline{display:grid;gap:6px}
+.pcolor>span{display:flex;align-items:center;gap:10px}
+.pcolor input[type=color]{flex:none;width:52px;height:36px;padding:3px;cursor:pointer}
 .tfmt{display:grid;gap:6px}
 .tfmt .tsize{display:flex;align-items:center;gap:8px;font-weight:600}
 .tfmt .tsize input{flex:1;min-width:0;padding:0;accent-color:var(--accent)}
@@ -995,6 +999,8 @@ function parseList(t){
   return items;
 }
 const COLORS={dark:'var(--ink)',gray:'var(--ink2)',pink:'var(--pink)',white:'#ffffff',gradient:'var(--navy)'};
+/* 색 고르개의 처음 값·견본: 지금 고른 기본색과 같은 색에서 시작 */
+const CUR_HEX={dark:'#26304a',gray:'#5a6478',pink:'#ef7f9f',white:'#ffffff',gradient:'#183d78'};
 const FONTS={body:'var(--f-body),var(--body)',disp:'var(--f-title),var(--disp)',badge:'var(--f-badge),var(--disp)',retro:'var(--f-retro),var(--body)',num:'var(--num)'};
 function textInner(p,from=0,to){
   const t=fill(p.text), grad=p.color==='gradient';
@@ -1024,8 +1030,11 @@ function textInner(p,from=0,to){
   const bg=p.bg==='gradient'?'background:var(--g)':p.bg==='pink'?'background:var(--pink-soft)':'';
   if(bg) body=`<span class="bgx" style="${bg}">${body}</span>`; /* 배경은 글자 길이만큼만 */
   const cls='tx'+(p.bg!=='none'?' fill':'')+(grad&&p.fmt!=='plain'?' gtb':'');
-  return `<div class="${cls}" style="font-family:${FONTS[p.font]||FONTS.body};font-size:${p.size}px;line-height:${p.lh};text-align:${p.align};color:${COLORS[p.color]||COLORS.dark}">${body}</div>`;
+  const hex=textHex(p);
+  return `<div class="${cls}${hex?' cc':''}" style="font-family:${FONTS[p.font]||FONTS.body};font-size:${p.size}px;line-height:${p.lh};text-align:${p.align};color:${hex||COLORS[p.color]||COLORS.dark}">${body}</div>`;
 }
+/* 직접 고른 글자색(p.color='custom', p.hex). 시트에서 받은 값이 style에 그대로 들어가므로 #rrggbb 꼴만 씀 */
+const textHex=p=>p.color==='custom'&&/^#[0-9a-f]{6}$/i.test(p.hex||'')?p.hex:'';
 const VCOLS=['#ff7cc4','#ff8fbf','#ff9db6','#ffa9ac','#ffb59c','#ffc28c','#ffcf74','#ffd85e'];
 function inner(w){
   const p=w.p;
@@ -1773,9 +1782,11 @@ function showProps(){
       <div class="row2">${num('size','크기',p.size,.5,4)}${num('lh','줄 간격',p.lh,.05,.8)}</div>
       <label>정렬 ${segBtns('align',[['left','왼쪽'],['center','가운데'],['right','오른쪽']],p.align)}</label>
       <div class="row2">
-        <label>글자색 <select data-k="color">${opt([['dark','검정'],['gradient','그라데이션'],['gray','회색'],['pink','분홍'],['white','흰색']],p.color)}</select></label>
+        <label>글자색 <select data-k="color">${opt([['dark','검정'],['gradient','그라데이션'],['gray','회색'],['pink','분홍'],['white','흰색'],['custom','직접 고른 색']],p.color)}</select></label>
         <label>배경 <select data-k="bg">${opt([['none','없음'],['gradient','그라데이션 (배지)'],['pink','연한 분홍']],p.bg)}</select></label>
       </div>
+      <label class="pcolor">색 직접 고르기 <span><input type="color" id="pp-hex" data-hex value="${textHex(p)||textHex({color:'custom',hex:CUR_HEX[p.color]})||'#26304a'}" list="ppSwatch"><span class="hint" style="margin:0">눌러서 아무 색이나 고르면 글자색이 그 색으로 바뀌어요.</span></span></label>
+      <datalist id="ppSwatch">${Object.values(CUR_HEX).concat(['#183d78','#e6428c','#5199f5','#d47fc8','#15803d','#c2410c','#000000']).filter((c,i,a)=>a.indexOf(c)===i).map(c=>`<option value="${c}"></option>`).join('')}</datalist>
     </fieldset>`;
   }else if(w.type==='line'){
     h+=`<fieldset><legend>선</legend>${num('thick','두께',p.thick,.5,.5)}<label>방향 ${segBtns('dir',[['h','가로'],['v','세로']],p.dir)}</label></fieldset>`;
@@ -1814,10 +1825,17 @@ function syncGeomFields(){ const w=getW(); if(!w) return; ['x','y','w','h'].forE
 $('panelProps').addEventListener('input',e=>{
   const t=e.target, w=getW(); if(!w) return;
   if(t.dataset.g){ const v=parseFloat(t.value); if(isNaN(v)) return; w[t.dataset.g]=t.dataset.g==='w'||t.dataset.g==='h'?Math.max(4,v):v; rerenderWidget(); }
+  /* 색 고르개: 고르는 동안 바로 반영하고, 글자색 칸은 '직접 고른 색'으로 맞춤(패널을 다시 그리면 고르개가 닫혀서 칸 값만 바꿈) */
+  else if('hex' in t.dataset){
+    w.p.color='custom'; w.p.hex=t.value; rerenderWidget();
+    const s=$('panelProps').querySelector('select[data-k=color]'); if(s) s.value='custom';
+  }
   else if(t.dataset.k){
     const k=t.dataset.k; let v=t.type==='checkbox'?t.checked:t.type==='number'?parseFloat(t.value):t.value;
     if(t.type==='number'&&isNaN(v)) return;
-    w.p[k]=v; rerenderWidget();
+    w.p[k]=v;
+    if(k==='color'){ const h=$('pp-hex'); if(v==='custom'){ if(!textHex(w.p)&&h) w.p.hex=h.value; } else if(h) h.value=CUR_HEX[v]||h.value; }
+    rerenderWidget();
     if(k==='fmt') showProps();
   }else return;
   save(); queueSnapshot(); showOverflowNote();

@@ -2554,16 +2554,20 @@ function changeDate(nd){
 /* ───────── 새 주보 시작 ─────────
    지난주 기록을 먼저 저장하고, 날짜를 한 주 넘긴 뒤 매주 바뀌는 칸(찬송·본문·제목·찬양·헌금, 암송, 영상 링크)을 비움.
    신앙 고백·광고·축도·기도 줄의 가운데 칸, 사회·찬양인도·설교자, 소식·레이아웃은 그대로 둠 */
-const WEEKLY_SHARE=['shareWorshipUrl','shareChoirUrl','shareOrigDate','shareOrigTitle','shareOrigUrl'];
+const WEEKLY_SHARE=['shareWorshipUrl','shareChoirUrl'];
+/* 원작 설교(날짜·제목·링크)는 한 달 동안 같은 것을 쓰므로, 새 주보의 달이 바뀔 때만 비움 */
+const MONTHLY_SHARE=['shareOrigDate','shareOrigTitle','shareOrigUrl'];
+const sameMonth=(a,b)=>String(a).slice(0,7)===String(b).slice(0,7);
 function renderNewWeekHint(){ const el=$('newWeekHint'); if(!el) return; const nd=addDays(state.date,7);
-  el.innerHTML=`지금 ${esc(ymd(state.date))} 주보를 기록에 저장하고, 날짜를 <b>${esc(ymd(nd))}</b>로 넘긴 뒤 찬송·본문·제목·찬양·헌금찬송·암송·영상 링크를 비워요. 비운 칸은 <span style="color:#c2410c">분홍색</span>으로 보여요.`; }
+  el.innerHTML=`지금 ${esc(ymd(state.date))} 주보를 기록에 저장하고, 날짜를 <b>${esc(ymd(nd))}</b>로 넘긴 뒤 찬송·본문·제목·찬양·헌금찬송·암송·영상 링크를 비워요. 원작 설교 날짜·제목·링크는 ${sameMonth(state.date,nd)?'같은 달이라 그대로 둬요':'달이 바뀌어서 함께 비워요'}. 비운 칸은 <span style="color:#c2410c">분홍색</span>으로 보여요.`; }
 async function startNewWeek(){
   const st=store();
   if(st&&dirtySync){ status('지난주 주보를 기록에 저장하는 중…'); if(!(await syncSave(true))){ status('지난주 주보를 저장하지 못해서 멈췄어요. 저장 상태를 확인한 뒤 다시 눌러 주세요.'); return; } }
-  changeDate(addDays(state.date,7));
+  const prev=state.date; changeDate(addDays(prev,7));
   state.order.forEach(r=>{ if(!fixedMid(r[0])) r[1]=''; });
   state.memRef=''; state.memText='';
   WEEKLY_SHARE.forEach(k=>state[k]='');
+  if(!sameMonth(prev,state.date)) MONTHLY_SHARE.forEach(k=>state[k]='');
   delete state.bibleHold; delete state.recReturn;
   $('paste').value=''; $('pasteResult').hidden=true;
   save(); fillWeekPanel(); renderAll(); renderNewWeekHint();

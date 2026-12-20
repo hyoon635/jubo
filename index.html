@@ -329,6 +329,21 @@ label:has(.treset:not([hidden])) :is(input,textarea){border-color:var(--accent)}
 .tw .pr{position:absolute;left:50%;top:776px;height:1.715em;transform:translateX(-50%);background:linear-gradient(90deg,#f48fb1 0%,#d29be0 50%,#5fa9f2 100%);color:#fff;font-size:42px;line-height:1.715em;padding:0 1.667em;border-radius:.858em;white-space:nowrap}
 /* 제목이 여러 줄이면(.multi) 글자 크기(156px)는 그대로 두고, 십자가·윗줄은 올리고 본문·설교자·아래 장식선은 내려서 두 줄 자리(--maxh)를 만듦 */
 .tw.multi .cr{transform:translateY(-40px)}.tw.multi .c1{top:250px}.tw.multi .c2{top:300px}.tw.multi .tt{top:549px;padding:0 360px}.tw.multi .ps{top:750px}.tw.multi .pr{top:850px}.tw.multi .bl{transform:translateY(72px)}
+/* 2027 새벽 망대 썸네일(밤하늘 파노라마): 글은 망대 반대쪽에 왼쪽 맞춤. --avail은 글이 들어갈 폭(fitThumbText에서 씀) */
+.tpage.tz-dawn27{--avail:1230px;background:#26336e;font-family:var(--f-title),Pretendard,sans-serif;font-weight:var(--w-title,700);letter-spacing:-.03em;color:#fff}
+.tpage.tz-dawn27>svg{position:absolute;inset:0;width:100%;height:100%}
+.tpage.tz-dawn27 .fitline{left:120px;right:auto;text-align:left;font-weight:inherit;transform:none}
+.tpage.tz-dawn27 .gtx>span,.tpage.tz-dawn27 .gtx:not(:has(span)){background:none;color:#fff;-webkit-text-fill-color:#fff;padding:0}
+.tpage.tz-dawn27 .tt,.tpage.tz-dawn27.multi .tt{--maxh:370px;--padm:0px;padding:0;transform:translateY(calc(-50% + .06em));letter-spacing:-.055em;text-shadow:0 4px 30px rgba(25,30,80,.45)}
+.tw.tz-dawn27 .c1{top:204px;font-size:36px;color:#ffd9a0}.tw.tz-dawn27 .c2{top:256px;font-size:50px;color:#fff}
+.tw.tz-dawn27 .tt{top:442px;font-size:168px}.tw.tz-dawn27 .ps{top:574px;font-size:54px;color:#ffe9ad}
+.tw.tz-dawn27 .pr{left:120px;top:930px;transform:none;background:#f7b24a;color:#26336e;font-size:44px;line-height:1.9em}
+.tw.tz-dawn27.multi .c1{top:134px}.tw.tz-dawn27.multi .c2{top:184px}.tw.tz-dawn27.multi .tt{top:462px}.tw.tz-dawn27.multi .ps{top:676px}.tw.tz-dawn27.multi .pr{top:930px}
+.tc.tz-dawn27{--avail:1210px}.tc.tz-dawn27 .fitline{left:590px}
+.tc.tz-dawn27 .dt{top:238px;font-size:54px;color:#fff}.tc.tz-dawn27 .tt{top:446px;font-size:190px}
+.tc.tz-dawn27 .ch{top:620px;font-size:66px;line-height:1.5;padding:.14em .7em 0;border-radius:99px;background:#ffe9ad;color:#26336e}
+.tc.tz-dawn27 .cc{top:950px;font-size:46px;color:#fff}
+.tc.tz-dawn27.multi .dt{top:150px}.tc.tz-dawn27.multi .tt{top:444px}.tc.tz-dawn27.multi .ch{top:682px}
 @media print{.thumbs{display:none!important}}
 body.thumb-tab .thumbs{order:-1}
 .tscaler .tpage,body:not(.design) .scaler>.page,.savegrid img{cursor:zoom-in}
@@ -441,7 +456,7 @@ body.viewer .syncbadge{display:none!important}
         <fieldset>
           <legend>주보 디자인</legend>
           <select id="designPick" aria-label="주보 디자인"></select>
-          <p class="hint">색·글꼴·표지 그림만 바뀌고 글과 배치는 그대로예요. 어떤 디자인이었는지 주마다 기록에 같이 남아서, 지난 주보를 불러오면 그때 디자인으로 나와요.</p>
+          <p class="hint">주보의 색·글꼴·표지 그림과 썸네일 디자인이 바뀌고, 글과 주보 배치는 그대로예요. 어떤 디자인이었는지 주마다 기록에 같이 남아서, 지난 주보를 불러오면 그때 디자인으로 나와요.</p>
         </fieldset>
 
         <fieldset>
@@ -789,9 +804,23 @@ const DAWN_COVER=`<svg viewBox="0 0 559 362" aria-hidden="true"><defs>
 <path d="M436 171 L464 146 L492 171Z" fill="#1d2758"/><path d="M464 148V126M456 133H472" stroke="#fff2c4" stroke-width="3.4" stroke-linecap="round"/>
 <path d="M458 318V296a6 6 0 0 1 12 0V318Z" fill="#f7b24a"/><rect x="460" y="232" width="8" height="15" rx="4" fill="#f7b24a"/></g>
 <g font-family="Gmarket Sans" font-weight="700" fill="#fff"><text x="36" y="122" font-size="31" letter-spacing="-1.5">임마누엘서울교회</text><text x="31" y="232" font-size="112" letter-spacing="-7">중등부</text></g></svg>`;
+/* 2027 썸네일 바탕(1920x1080): 예배는 망대가 오른쪽, 찬양대는 왼쪽에 있고 불빛 자리에 오선과 음표가 흐름 */
+const DAWN_THUMBS=(()=>{
+  const stars=(n,h)=>{ let s='',r=7; const rnd=()=>(r=(r*9301+49297)%233280)/233280; for(let i=0;i<n;i++) s+=`<circle cx="${Math.round(rnd()*1920)}" cy="${Math.round(rnd()*h)}" r="${1.6+i%3}" opacity="${(.4+i%4*.15).toFixed(2)}"/>`; return `<g fill="#fff">${s}</g>`; };
+  const tower=x=>`<g transform="translate(${x-464*3.6} ${965-318*3.6}) scale(3.6)"><path d="M436 318L442 206H486L492 318Z M434 206H494V197H434Z" fill="#1d2758"/><rect x="444" y="170" width="40" height="27" fill="#ffe9ad"/><path d="M444 170v27M457 170v27M471 170v27M484 170v27" stroke="#1d2758" stroke-width="3"/><path d="M436 171L464 146L492 171Z" fill="#1d2758"/><path d="M464 148V126M456 133H472" stroke="#fff2c4" stroke-width="3.4" stroke-linecap="round"/><path d="M458 318V296a6 6 0 0 1 12 0V318Z" fill="#f7b24a"/><rect x="460" y="232" width="8" height="15" rx="4" fill="#f7b24a"/></g>`;
+  const hills=['#a94a5c','#6b3a66'].map((c,i)=>{ const b=905+i*62; return `<path d="M0 ${b}Q${300+i*90} ${b-110+i*20} ${760+i*60} ${b-20}C1150 ${b+40} 1400 ${b-90-i*6} 1940 ${b-60+i*8}V1080H0Z" fill="${c}"/>`; }).join('');
+  const front=`<path d="M0 1005Q480 950 960 975T1940 955V1080H0Z" fill="#26336e"/>`;
+  const note=(x,y,s,two)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff2c4"><ellipse rx="15" ry="11" transform="rotate(-20)"/><path d="M11-4V-70" stroke="#fff2c4" stroke-width="5"/>${two?`<ellipse cx="62" cy="-8" rx="15" ry="11" transform="rotate(-20 62 -8)"/><path d="M73-12V-80" stroke="#fff2c4" stroke-width="5"/><path d="M8.5-72L75.5-84V-66L8.5-54Z"/>`:`<path d="M9-72Q16-50 38-40Q34-58 13-72Z"/>`}</g>`;
+  const staff=`<g fill="none" stroke="#fff2c4" stroke-opacity=".42" stroke-width="3.5">${[0,1,2,3,4].map(i=>`<path d="M330 ${440+i*15}C810 ${330+i*44} 1290 ${550+i*44} 1930 ${396+i*44}"/>`).join('')}</g>`;
+  const svg=(id,sky,x,x2,beam,y1,y2,mid,end)=>`<svg viewBox="0 0 1920 1080" aria-hidden="true"><defs><linearGradient id="${id}Sky" x1="0" y1="0" x2="0" y2="1">${sky.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="${id}Beam" gradientUnits="userSpaceOnUse" x1="${x}" y1="0" x2="${x2}" y2="0"><stop offset="0" stop-color="#fff2c4" stop-opacity="${beam}"/><stop offset="1" stop-color="#fff2c4" stop-opacity="0"/></linearGradient></defs><rect width="1920" height="1080" fill="url(#${id}Sky)"/>${mid}<path d="M${x} 478L${x2} ${y1}V${y2}Z" fill="url(#${id}Beam)"/>${end}${hills}${tower(x)}${front}</svg>`;
+  return {
+    worship:svg('dawnTw',[[0,'#1c2656'],[.42,'#3d3f7d'],[.64,'#9a5583'],[.82,'#ee7a58'],[1,'#fbc76b']],1600,0,.42,190,760,stars(60,560)+'<circle cx="1130" cy="905" r="120" fill="#ffe3a1"/>',''),
+    choir:svg('dawnTc',[[0,'#3a2f6b'],[.4,'#8b4f86'],[.7,'#ee7a58'],[1,'#fbc76b']],310,1920,.34,120,800,stars(34,330),staff+note(1430,195,1.3,1)+note(1800,205,1.2)+note(1640,170,1.1))
+  };
+})();
 const DESIGNS=[
   {id:'grad26',name:'2026 분홍·하늘 그라데이션',from:'2026-01-01'},
-  {id:'dawn27',name:'2027 새벽 망대',from:'2027-01-01',fonts:{title:'Gmarket Sans',badge:'Gmarket Sans'},cover:DAWN_COVER},
+  {id:'dawn27',name:'2027 새벽 망대',from:'2027-01-01',fonts:{title:'Gmarket Sans',badge:'Gmarket Sans'},cover:DAWN_COVER,thumbs:DAWN_THUMBS},
 ];
 const autoDesign=d=>DESIGNS.filter(x=>x.from<=String(d||'')).pop()||DESIGNS[0];
 /* state.design이 비어 있으면 날짜에 맞는 디자인, 있으면 직접 고른 디자인 */
@@ -1250,18 +1279,19 @@ function thumbsHTML(){
     ${ray(960,116,960,132,'#c7b1ee')}${ray(892,142,904,155,'#f3a3bf')}${ray(1028,142,1016,155,'#8fb8f5')}${ray(860,194,878,198,'#f3a3bf')}${ray(1042,198,1060,194,'#8fb8f5')}${ray(889,243,875,249,'#f6c4d4')}${ray(1031,243,1045,249,'#f6c4d4')}</g>    ${spark(356,640,48,'url(#twPink)')}${spark(1576,396,52,'#b6a9f0')}
     <g class="bl"><line x1="755" y1="901" x2="918" y2="901" stroke="url(#twLine)" stroke-width="2.5"/><line x1="1002" y1="901" x2="1165" y2="901" stroke="url(#twLine)" stroke-width="2.5"/>${spark(960,901,26,'url(#twLine)')}</g>
   </svg>`;
+  const D=designNow(), tz=`tz-${D.id}`, TB=D.thumbs;
   return `<section class="thumbs"><div class="plabel">썸네일 <span>예배 영상 1920×1080 · 찬양대 1920×1080</span></div>
   <div style="display:flex;gap:16px;flex-wrap:wrap">
-    <div class="tscaler" style="position:relative"><div class="tpage tw" id="thumbWorship" data-w="1920" data-h="1080">
-      ${worship}<div class="rib">MIDDLE<br>SCHOOL</div>
+    <div class="tscaler" style="position:relative"><div class="tpage tw ${tz}" id="thumbWorship" data-w="1920" data-h="1080">
+      ${TB?TB.worship:worship+'<div class="rib">MIDDLE<br>SCHOOL</div>'}
       <div class="fitline c1" data-shrink="c1">${esc(state.thumbChurch)}</div>
       <div class="fitline c2" data-shrink="wdate">${esc(thumbText('wdate'))}</div>
       <div class="fitline tt gtx" data-fit="title">${esc(thumbText('title'))}</div>
       <div class="fitline ps" data-shrink="passage">${esc(thumbText('passage'))}</div>
       ${thumbText('preacher')?`<div class="pr" data-shrink="preacher">${esc(thumbText('preacher'))}</div>`:''}
     </div></div>
-    <div class="tscaler" style="position:relative"><div class="tpage tc" id="thumbChoir" data-w="1920" data-h="1080">
-      <div class="shadow"></div><div class="card"></div>${clip}
+    <div class="tscaler" style="position:relative"><div class="tpage tc ${tz}" id="thumbChoir" data-w="1920" data-h="1080">
+      ${TB?TB.choir:'<div class="shadow"></div><div class="card"></div>'+clip}
       <div class="fitline dt" data-shrink="cdate">${esc(thumbText('cdate'))}</div>
       <div class="fitline tt gtx" data-fit="song">${esc(thumbText('song'))}</div>
       <div class="fitline ch" data-shrink="choir">${esc(thumbText('choir'))}</div>
@@ -1284,9 +1314,10 @@ function fitThumbText(){
     /* 왼쪽 패널의 글자 크기(%)를 기본 크기에 곱해서 그 크기로 잼 */
     const cs=getComputedStyle(el), fmt=thumbFmt(el.dataset.fit), base=parseFloat(cs.fontSize)*fmt.size/100;
     el.style.fontSize=base+'px';
-    const avail1=el.parentElement.offsetWidth-parseFloat(cs.paddingLeft)*2;
+    const fixed=parseFloat(cs.getPropertyValue('--avail')); /* 디자인이 글 폭을 정해 두면 그 폭을 씀 */
+    const avail1=fixed||el.parentElement.offsetWidth-parseFloat(cs.paddingLeft)*2;
     /* 여러 줄일 땐 좌우 여백을 --padm으로 좁혀 글자 크기를 지킴 */
-    const availN=el.parentElement.offsetWidth-2*(parseFloat(cs.getPropertyValue('--padm'))||parseFloat(cs.paddingLeft));
+    const availN=fixed||el.parentElement.offsetWidth-2*(parseFloat(cs.getPropertyValue('--padm'))||parseFloat(cs.paddingLeft));
     const maxH=parseFloat(cs.getPropertyValue('--maxh'))||Infinity, LH=1.08;
     const show=(lines,fs)=>{
       el.replaceChildren(...lines.flatMap((s,i)=>{ const sp=document.createElement('span'); sp.textContent=s; return i?[document.createElement('br'),sp]:[sp]; }));
@@ -1326,7 +1357,7 @@ function fitThumbText(){
     el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*thumbFmt(el.dataset.shrink).size/100+'px';
     const k=pg.getBoundingClientRect().width/pg.offsetWidth, r=document.createRange(); r.selectNodeContents(el);
     const cs=getComputedStyle(el), w=r.getBoundingClientRect().width/k;
-    const avail=pg.offsetWidth-240-(el.classList.contains('fitline')?0:parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight));
+    const avail=(parseFloat(cs.getPropertyValue('--avail'))||pg.offsetWidth-240)-(el.classList.contains('fitline')&&!el.closest('.tz-dawn27')?0:parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight));
     if(w>avail) el.style.fontSize=parseFloat(cs.fontSize)*avail/w+'px';
   });
 }
@@ -2357,7 +2388,7 @@ function applyFonts(){
   const vars=r=>{ const v=k=>{ const f=r[k]; return customFonts.some(c=>'U '+c.name===f)||GOOGLE[f]||WEBFONTS[f]||SUBSETS[f]?famCSS(f):famCSS('Pretendard'); };
   const wt=(k,role=k)=>(WEIGHTS[r[k]]||{})[role]||400;
   return `{--f-title:${v('title')};--f-body:${v('body')};--f-badge:${v('badge')};--f-retro:${v('retro')};--w-title:${wt('title')};--w-body:${wt('body')};--w-strong:${wt('body','strong')};--w-badge:${wt('badge')};--w-retro:${wt('retro')};--ls:${r.body==='Pretendard'?'-.02em':'0'}}`; };
-  $('roleFonts').textContent=[`:root${vars(state.fontRoles)}`,...DESIGNS.filter(d=>d.fonts).map(d=>`.page.dz-${d.id}${vars(designFonts(d))}`)].join('\n');
+  $('roleFonts').textContent=[`:root${vars(state.fontRoles)}`,...DESIGNS.filter(d=>d.fonts).map(d=>`.page.dz-${d.id},.tpage.tz-${d.id}${vars(designFonts(d))}`)].join('\n');
   document.fonts&&document.fonts.ready.then(()=>{ checkOverflow(); });
   const w=fontWarning(), n=$('fontWarn'); n.hidden=!w; n.textContent=w;
 }

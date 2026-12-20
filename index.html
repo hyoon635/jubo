@@ -2579,7 +2579,7 @@ function checkThen(what,fn){
 const KEYMAP=[
   [['찬송','찬송가'],(v)=>setOrderCell('찬송',1,v)&&'찬송'],
   [['제목','말씀제목','설교제목'],(v)=>setOrderCell('말씀제목',1,v)&&'말씀 제목'],
-  [['본문','말씀','오늘의말씀','성경본문','말씀본문'],(v)=>setOrderCell('오늘의말씀',1,v)&&'오늘의 말씀'],
+  [['본문','말씀','오늘의말씀','성경본문','말씀본문'],(v)=>setOrderCell('오늘의말씀',1,shortRef(v))&&'오늘의 말씀'],
   [['헌금찬송','헌금찬양','헌금송','헌금'],(v)=>setOrderCell('헌금',1,v)&&'헌금 찬송'],
   [['찬양','성가대곡','성가대','성가대찬양','찬양대곡','찬양대','특송'],(v)=>setChoirSong(v)&&'찬양(성가대곡)'],
   [['대표기도'],(v)=>setOrderCell('대표기도',2,withSuffix(v,'렘넌트'))&&'대표기도'],
@@ -2589,6 +2589,13 @@ const KEYMAP=[
   [['찬양인도'],(v)=>{state.praise=v;return '찬양인도';}],
   [['암송','암송구절','암송말씀','암송성구'],(v)=>{setMemRef(v);return '암송 구절';}],
 ];
+/* "행11장 19절", "사도행전 11장 19절~21절" → "행11:19", "행11:19~21". 장·절로 쓴 것만 바꾸고 나머지는 받은 그대로 둠 */
+function shortRef(v){
+  const re=/(?:제\s*)?(\d+)\s*[장편]\s*(?:제\s*)?(\d+)(?:\s*절)?/g, s=String(v); if(s.search(re)<0) return s;
+  return s.replace(re,'$1:$2').replace(/(\d)\s*절/g,'$1')
+    .replace(/(\d)\s*(?:[~∼～〜\-–—]|부터|에서)\s*(?=\d)/g,'$1~').replace(/(\d)\s*까지/g,'$1').replace(/(\d)\s*,\s*(?=\d)/g,'$1,')
+    .replace(/([가-힣]+)\s*(?=\d+:\d)/g,(_,b)=>(BOOK_CODES.find(x=>x[0]===b)||[b,b])[1]);
+}
 function setMemRef(v){
   state.memRef=v; const k=refKey(v);
   if(k&&state.verseLib[k]!=null){ state.memText=state.verseLib[k]; memHint('기억해 둔 본문을 넣었어요.'); return true; }

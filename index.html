@@ -2177,8 +2177,9 @@ async function toPng(page,W=PAGE_W,H=PAGE_H,ratio=2.5){
   if(fontCSS===null){ status('글꼴을 담는 중…'); try{ fontCSS=await buildFontCSS(); }catch(e){ console.warn(e); try{ fontCSS=await htmlToImage.getFontEmbedCSS(page); }catch(e2){ fontCSS=''; } } }
   page.classList.add('exporting');
   try{
-    const opts={pixelRatio:ratio,width:W,height:H,backgroundColor:getComputedStyle(page).backgroundColor||'#ffffff',fontEmbedCSS:fontCSS,
-      style:{transform:'none',position:'static',boxShadow:'none'},
+    /* pixelRatio로 키우면 사파리가 원래 크기로 그린 그림을 늘려서 흐려질 수 있음. 처음부터 저장할 크기로 그리고 내용은 transform으로 키움 */
+    const opts={pixelRatio:1,width:Math.round(W*ratio),height:Math.round(H*ratio),backgroundColor:getComputedStyle(page).backgroundColor||'#ffffff',fontEmbedCSS:fontCSS,
+      style:{width:W+'px',height:H+'px',transform:`scale(${ratio})`,transformOrigin:'0 0',position:'static',boxShadow:'none'},
       filter:n=>!(n.classList&&(n.classList.contains('sel')||n.classList.contains('guide')||n.classList.contains('editbox')))};
     /* 사파리는 첫 번째 그림에서 글꼴·이미지가 빠지는 일이 있어서 한 번 버리고 다시 그림 */
     if(isIOS) await htmlToImage.toPng(page,opts);
@@ -2197,7 +2198,7 @@ async function busy(fn){
 /* 브라우저가 한 번에 여러 파일 내려받기를 막기 때문에, 만든 뒤 한 장씩 눌러 저장 */
 $('pngBtn').onclick=()=>checkThen('이미지 저장',()=>busy(async()=>{
   const items=[];
-  for(let i=0;i<state.layout.pages.length;i++){ const name=state.layout.pages[i].name; status(`${name} 이미지 만드는 중…`); items.push({label:name,url:await toPng(pageEl(i)),name:`${fileBase()}-${i+1}.png`}); }
+  for(let i=0;i<state.layout.pages.length;i++){ const name=state.layout.pages[i].name; status(`${name} 이미지 만드는 중…`); items.push({label:name,url:await toPng(pageEl(i),PAGE_W,PAGE_H,3.125),name:`${fileBase()}-${i+1}.png`}); }
   status('');
   syncSave(true);
   showSaveDialog('이미지 저장',items,`${fileBase()}.zip`);
